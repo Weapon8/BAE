@@ -20,6 +20,7 @@ public class MainForm : Form
     private ComboBox cTPc = null!, cTPr = null!, cEPc = null!, cEPr = null!, cARc = null!, cARr = null!;
     private CheckBox chkBack3 = null!;
     private Label lblDecomp = null!;
+    private Button b3d = null!, bflat = null!;
 
     public MainForm()
     {
@@ -36,6 +37,7 @@ public class MainForm : Form
         BuildUi();
         viewer.Model = m;
         Apply();
+        SetMode(Viewer3D.ViewMode.ThreeD);
     }
 
     private void TryLoadIcon()
@@ -51,8 +53,21 @@ public class MainForm : Form
     // ---------------- UI ----------------
     private void BuildUi()
     {
+        // zone vue : barre d'onglets en haut + viewer
+        var right = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
+        Controls.Add(right);
+
         viewer = new Viewer3D { Dock = DockStyle.Fill };
-        Controls.Add(viewer);
+        var topBar = new Panel { Dock = DockStyle.Top, Height = 40, BackColor = Theme.Panel };
+        right.Controls.Add(viewer);
+        right.Controls.Add(topBar);
+
+        b3d = TopBtn("Vue 3D", 8);
+        bflat = TopBtn("Vue a plat", 124);
+        b3d.Click += (_, _) => SetMode(Viewer3D.ViewMode.ThreeD);
+        bflat.Click += (_, _) => SetMode(Viewer3D.ViewMode.Flat);
+        topBar.Controls.Add(b3d);
+        topBar.Controls.Add(bflat);
 
         var left = new Panel { Dock = DockStyle.Left, Width = 320, BackColor = Theme.Panel, AutoScroll = true, Padding = new Padding(12) };
         Controls.Add(left);
@@ -116,7 +131,7 @@ public class MainForm : Form
         flow.Controls.Add(Header("Sortie"));
         flow.Controls.Add(LegendPanel());
         flow.Controls.Add(Btn("Imprimer (validation client)", false, (_, _) => DoPrint()));
-        flow.Controls.Add(Btn("Exporter le corps (DXF)", true, (_, _) => DoExportDxf()));
+        flow.Controls.Add(Btn("Exporter le flan (DXF)", true, (_, _) => DoExportDxf()));
 
         var sig = new Label { Text = "Made with love by weapon666 pour TolTem", ForeColor = Color.FromArgb(0x4A, 0x52, 0x5E), Font = new Font("Segoe UI", 7.5f), AutoSize = false, Width = 288, Height = 24, Margin = new Padding(0, 12, 0, 0) };
         flow.Controls.Add(sig);
@@ -199,18 +214,48 @@ public class MainForm : Form
         return b;
     }
 
+    private Button TopBtn(string text, int left)
+    {
+        var b = new Button
+        {
+            Text = text,
+            Left = left,
+            Top = 7,
+            Width = 110,
+            Height = 26,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Theme.Input,
+            ForeColor = Theme.Txt,
+            Cursor = Cursors.Hand
+        };
+        b.FlatAppearance.BorderColor = Theme.Line;
+        return b;
+    }
+
+    private void SetMode(Viewer3D.ViewMode mode)
+    {
+        viewer.Mode = mode;
+        bool is3d = mode == Viewer3D.ViewMode.ThreeD;
+        b3d.BackColor = is3d ? Theme.Acc : Theme.Input;
+        b3d.ForeColor = is3d ? Color.FromArgb(0x10, 0x14, 0x1A) : Theme.Txt;
+        bflat.BackColor = is3d ? Theme.Input : Theme.Acc;
+        bflat.ForeColor = is3d ? Theme.Txt : Color.FromArgb(0x10, 0x14, 0x1A);
+        viewer.Invalidate();
+    }
+
     private Panel LegendPanel()
     {
         var p = new Panel { Width = 288, Height = 26 };
         void Dot(int x, Color c, string t)
         {
-            p.Controls.Add(new Panel { Left = x, Top = 7, Width = 11, Height = 11, BackColor = c });
-            p.Controls.Add(new Label { Left = x + 14, Top = 4, Width = 56, Height = 18, Text = t, ForeColor = Theme.Muted, Font = new Font("Segoe UI", 7.5f) });
+            p.Controls.Add(new Panel { Left = x, Top = 7, Width = 10, Height = 10, BackColor = c });
+            p.Controls.Add(new Label { Left = x + 12, Top = 5, Width = 38, Height = 16, Text = t, ForeColor = Theme.Muted, Font = new Font("Segoe UI", 7f) });
         }
         Dot(0, Theme.Acc, "raid.");
-        Dot(72, Theme.TP, "TP");
-        Dot(140, Theme.EP, "EP");
-        Dot(200, Theme.Arr, "arr.");
+        Dot(56, Theme.TP, "TP");
+        Dot(100, Theme.EP, "EP");
+        Dot(142, Theme.Arr, "arr.");
+        Dot(192, Theme.Rec, "rec.");
         return p;
     }
 
@@ -293,12 +338,12 @@ public class MainForm : Form
         using var sfd = new SaveFileDialog
         {
             Filter = "DXF (*.dxf)|*.dxf",
-            FileName = $"corps_boite_{m.L:0}x{m.P:0}x{m.H:0}.dxf"
+            FileName = $"flan_bae_{m.L:0}x{m.P:0}x{m.H:0}.dxf"
         };
         if (sfd.ShowDialog() == DialogResult.OK)
         {
-            File.WriteAllText(sfd.FileName, DxfWriter.CorpsDxf(m));
-            MessageBox.Show("DXF exporte :\n" + sfd.FileName, "BAE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            File.WriteAllText(sfd.FileName, DxfWriter.FlatDxf(m));
+            MessageBox.Show("Flan DXF exporte :\n" + sfd.FileName, "BAE", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

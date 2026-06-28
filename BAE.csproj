@@ -11,9 +11,11 @@
     <Company>TolTem</Company>
     <Authors>weapon666</Authors>
     <Version>0.1.0</Version>
-    <!-- SelfContained / RuntimeIdentifier passes au publish (build.bat) pour eviter
-         le conflit avec le shell TolTemSuite, conformement a la resolution convenue -->
     <ApplicationIcon Condition="Exists('toltem.ico')">toltem.ico</ApplicationIcon>
+
+    <!-- Convention suite TolTem : l'EXE publie va dans .\exe\ a la racine du projet.
+         (override possible avec -o au publish) -->
+    <PublishDir Condition="'$(PublishDir)' == ''">exe\</PublishDir>
   </PropertyGroup>
 
 </Project>

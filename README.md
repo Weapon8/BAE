@@ -4,15 +4,19 @@ Outil WinForms .NET 8 : configurateur 3D + cotes éditables + impression (valida
 
 ## Build EXE autonome
 
+Double-clic sur **build.bat** (ou la commande ci-dessous).
+
 ```bat
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish BAE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o exe
 ```
 
-ou double-clic sur **build.bat**.
+EXE généré : **`exe\BAE.exe`** à la racine du projet (autonome, aucune dépendance) — convention suite TolTem.
 
-EXE généré : `bin\Release\net8.0-windows\win-x64\publish\BAE.exe` (autonome, aucune dépendance).
+> `--self-contained` est passé au publish (pas dans le csproj) pour rester compatible avec le shell TolTemSuite. Le `PublishDir = exe\` du csproj garantit la même sortie même sans `-o`.
 
-> `--self-contained` est passé au publish (pas dans le csproj) pour rester compatible avec le shell TolTemSuite.
+## Lancer en dev (Visual Studio)
+
+F5 → build Debug dans `bin\Debug\net8.0-windows\BAE.exe`. Le dossier `exe\` n'est rempli que par le publish.
 
 ## Lancer en dev
 

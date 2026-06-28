@@ -9,6 +9,9 @@ namespace BAE;
 /// <summary>Vue 3D fil-de-fer (GDI+, sans dependance externe). Orbite a la souris, zoom molette.</summary>
 public class Viewer3D : Control
 {
+    public enum ViewMode { ThreeD, Flat }
+    public ViewMode Mode = ViewMode.ThreeD;
+
     public Model Model = new();
 
     private double _rotX = -0.5, _rotY = 0.7, _zoom = 1.0;
@@ -32,7 +35,7 @@ public class Viewer3D : Control
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (!_drag) return;
+        if (!_drag || Mode == ViewMode.Flat) return;
         _rotY += (e.X - _last.X) * 0.01;
         _rotX += (e.Y - _last.Y) * 0.01;
         _rotX = Math.Max(-1.4, Math.Min(1.4, _rotX));
@@ -55,6 +58,7 @@ public class Viewer3D : Control
         Cat.TP    => print ? Color.FromArgb(0x15, 0x65, 0xC0) : Theme.TP,
         Cat.EP    => print ? Color.FromArgb(0x2E, 0x7D, 0x32) : Theme.EP,
         Cat.Arr   => print ? Color.FromArgb(0x6A, 0x1B, 0x9A) : Theme.Arr,
+        Cat.Rec   => print ? Color.FromArgb(0x9E, 0x7B, 0x1E) : Theme.Rec,
         _         => print ? Color.FromArgb(0x55, 0x55, 0x55) : Theme.Muted,
     };
 
@@ -76,16 +80,19 @@ public class Viewer3D : Control
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
         if (print) g.Clear(Color.White);
 
-        Model.Build(_segs, _notes);
+        if (Mode == ViewMode.Flat) Model.BuildFlat(_segs, _notes);
+        else Model.Build(_segs, _notes);
         if (_segs.Count == 0) return;
+
+        (double x, double y) Tr(V3 p) => Mode == ViewMode.Flat ? (p.X, p.Y) : Rot(p);
 
         var ra = new (double x, double y)[_segs.Count];
         var rb = new (double x, double y)[_segs.Count];
         double minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
         for (int i = 0; i < _segs.Count; i++)
         {
-            ra[i] = Rot(_segs[i].A);
-            rb[i] = Rot(_segs[i].B);
+            ra[i] = Tr(_segs[i].A);
+            rb[i] = Tr(_segs[i].B);
             minx = Math.Min(minx, Math.Min(ra[i].x, rb[i].x));
             maxx = Math.Max(maxx, Math.Max(ra[i].x, rb[i].x));
             miny = Math.Min(miny, Math.Min(ra[i].y, rb[i].y));
@@ -112,7 +119,7 @@ public class Viewer3D : Control
         using var f = new Font("Segoe UI", print ? 8f : 8.5f, FontStyle.Bold);
         foreach (var n in _notes)
         {
-            var sp = SP(Rot(n.P));
+            var sp = SP(Tr(n.P));
             using var br = new SolidBrush(Col(n.C, print));
             g.DrawString(n.T, f, br, sp.X + 4, sp.Y - 7);
         }

@@ -7,7 +7,7 @@ public readonly struct V3
 }
 
 /// <summary>Categorie de trait (pilote la couleur en vue 3D).</summary>
-public enum Cat { Corps, Raid, TP, EP, Arr, Cote }
+public enum Cat { Corps, Raid, TP, EP, Arr, Rec, Cote }
 
 public readonly struct Seg
 {
