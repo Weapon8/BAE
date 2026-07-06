@@ -15,6 +15,7 @@ public class MainForm : Form
     private NumericUpDown nL = null!, nP = null!, nH = null!, nR = null!;
     private NumericUpDown nTW = null!, nTH = null!;
     private NumericUpDown nEW = null!, nEH = null!;
+    private NumericUpDown nEPx = null!, nEPz = null!;
     private NumericUpDown nAW = null!, nAH = null!;
     private ComboBox cEF = null!, cAF = null!;
     private ComboBox cTPc = null!, cTPr = null!, cEPc = null!, cEPr = null!, cARc = null!, cARr = null!;
@@ -102,8 +103,10 @@ public class MainForm : Form
         flow.Controls.Add(Row("Forme", cEF = Combo(new[] { "Ronde", "Carree", "Rectangle" }, 0)));
         flow.Controls.Add(Row("\u00D8 / largeur", nEW = Num(m.EPw, 10, 2000)));
         flow.Controls.Add(Row("Profondeur", nEH = Num(m.EPh, 10, 2000)));
-        flow.Controls.Add(Row("Horizontal", cEPc = Combo(new[] { "Gauche", "Centre", "Droite" }, 1)));
-        flow.Controls.Add(Row("Profondeur", cEPr = Combo(new[] { "Avant", "Centre", "Arriere" }, 1)));
+        flow.Controls.Add(Row("Horizontal", cEPc = Combo(new[] { "Gauche", "Centre", "Droite", "Personnalise" }, 1)));
+        flow.Controls.Add(Row("X depuis gauche", nEPx = Num(m.EPxCustom, 0, 9999)));
+        flow.Controls.Add(Row("Profondeur", cEPr = Combo(new[] { "Avant", "Centre", "Arriere", "Personnalise" }, 1)));
+        flow.Controls.Add(Row("Z depuis arriere", nEPz = Num(m.EPzCustom, 0, 9999)));
 
         flow.Controls.Add(Header("Arriere (sortie toiture)"));
         flow.Controls.Add(Row("Ouverture", cAF = Combo(new[] { "Aucune", "Ronde", "Carree", "Rectangle" }, 0)));
@@ -260,9 +263,9 @@ public class MainForm : Form
     }
 
     // ---------------- logique ----------------
-    private static string ColMap(int i) => i == 0 ? "gauche" : i == 2 ? "droite" : "centre";
+    private static string ColMap(int i) => i == 0 ? "gauche" : i == 2 ? "droite" : i == 3 ? "perso" : "centre";
     private static string RowMap(int i) => i == 0 ? "haut" : i == 2 ? "bas" : "milieu";
-    private static string EpRowMap(int i) => i == 0 ? "avant" : i == 2 ? "arriere" : "centre";
+    private static string EpRowMap(int i) => i == 0 ? "avant" : i == 2 ? "arriere" : i == 3 ? "perso" : "centre";
     private static string EpFormeMap(int i) => i == 0 ? "rond" : i == 1 ? "carre" : "rect";
     private static string ArFormeMap(int i) => i == 0 ? "aucune" : i == 1 ? "rond" : i == 2 ? "carre" : "rect";
 
@@ -273,11 +276,14 @@ public class MainForm : Form
         m.TPcol = ColMap(cTPc.SelectedIndex); m.TProw = RowMap(cTPr.SelectedIndex);
         m.EPforme = EpFormeMap(cEF.SelectedIndex); m.EPw = (double)nEW.Value; m.EPh = (double)nEH.Value;
         m.EPcol = ColMap(cEPc.SelectedIndex); m.EProw = EpRowMap(cEPr.SelectedIndex);
+        m.EPxCustom = (double)nEPx.Value; m.EPzCustom = (double)nEPz.Value;
         m.ARforme = ArFormeMap(cAF.SelectedIndex); m.ARw = (double)nAW.Value; m.ARh = (double)nAH.Value;
         m.ARcol = ColMap(cARc.SelectedIndex); m.ARrow = RowMap(cARr.SelectedIndex);
         m.Back3 = chkBack3.Checked;
 
         nEH.Enabled = m.EPforme == "rect";
+        nEPx.Enabled = m.EPcol == "perso";
+        nEPz.Enabled = m.EProw == "perso";
         nAW.Enabled = m.ARforme != "aucune";
         nAH.Enabled = m.ARforme == "rect";
 
@@ -290,6 +296,8 @@ public class MainForm : Form
     {
         string ep = m.EPforme == "rond" ? $"ronde \u00D8{m.EPw:0}" : m.EPforme == "carre" ? $"carree {m.EPw:0}" : $"rect {m.EPw:0}\u00D7{m.EPh:0}";
         string ar = m.ARforme == "aucune" ? "lisse" : m.ARforme == "rond" ? $"ronde \u00D8{m.ARw:0}" : m.ARforme == "carre" ? $"carree {m.ARw:0}" : $"rect {m.ARw:0}\u00D7{m.ARh:0}";
+        string epCol = m.EPcol == "perso" ? $"X{m.EPxCustom:0} depuis gauche" : m.EPcol;
+        string epRow = m.EProw == "perso" ? $"Z{m.EPzCustom:0} depuis arriere" : m.EProw;
         return new[]
         {
             $"Longueur (L)        : {m.L:0} mm",
@@ -297,7 +305,7 @@ public class MainForm : Form
             $"Hauteur finie       : {m.H:0} mm",
             $"Raidisseur interne  : {m.Raid:0} mm  (flan {m.H + m.Raid:0})",
             $"Trop-plein          : {m.TPw:0}x{m.TPh:0} mm  ({m.TProw}/{m.TPcol})",
-            $"EP / naissance      : {ep}  ({m.EProw}/{m.EPcol})",
+            $"EP / naissance      : {ep}  ({epRow}/{epCol})",
             $"Sortie toiture arr. : {ar}",
             $"Fond                : {m.FondL:0}x{m.FondP:0} mm",
             $"Decomposition       : {(m.Back3 ? "3 pieces (dosseret separe)" : "2 pieces (corps + fond)")}",

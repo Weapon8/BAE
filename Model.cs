@@ -17,7 +17,10 @@ public class Model
     // ----- EP / naissance (fond) -----
     public string EPforme = "rond"; // rond | carre | rect
     public double EPw = 80, EPh = 80;
-    public string EPcol = "centre", EProw = "centre"; // centre | avant | arriere | gauche | droite
+    public string EPcol = "centre", EProw = "centre"; // centre | avant | arriere | gauche | droite | perso
+    // cotes personnalisees (utilisees quand EPcol/EProw == "perso") - centre EP mesure depuis les bords du plancher
+    public double EPxCustom = 100; // X du centre EP depuis le bord GAUCHE
+    public double EPzCustom = 100; // Z du centre EP depuis le bord ARRIERE
 
     // ----- arriere (sortie toiture) -----
     public string ARforme = "aucune"; // aucune | rond | carre | rect
@@ -103,8 +106,12 @@ public class Model
         // ----- EP / naissance (fond y=0) -----
         {
             double w = EPw, h = EPforme == "rond" ? EPw : EPforme == "carre" ? EPw : EPh;
-            double cx = EPcol == "gauche" ? -hx + Margin + w / 2 : EPcol == "droite" ? hx - Margin - w / 2 : 0;
-            double cz = EProw == "avant" ? hz - Margin - h / 2 : EProw == "arriere" ? -hz + Margin + h / 2 : 0;
+            double cx = EPcol == "perso" ? -hx + EPxCustom
+                      : EPcol == "gauche" ? -hx + Margin + w / 2
+                      : EPcol == "droite" ? hx - Margin - w / 2 : 0;
+            double cz = EProw == "perso" ? -hz + EPzCustom
+                      : EProw == "avant" ? hz - Margin - h / 2
+                      : EProw == "arriere" ? -hz + Margin + h / 2 : 0;
             double len = 70;
             if (EPforme == "rond")
             {
@@ -315,8 +322,12 @@ public class Model
         double floorW = FondL - 2 * Tombee, floorH = FondP - 2 * Tombee;
         double w = EPforme == "rond" ? EPw : EPforme == "carre" ? EPw : EPw;
         double h = EPforme == "rond" ? EPw : EPforme == "carre" ? EPw : EPh;
-        double cx = EPcol == "gauche" ? Margin + w / 2 : EPcol == "droite" ? floorW - Margin - w / 2 : floorW / 2;
-        double cz = EProw == "avant" ? floorH - Margin - h / 2 : EProw == "arriere" ? Margin + h / 2 : floorH / 2;
+        double cx = EPcol == "perso" ? EPxCustom
+                  : EPcol == "gauche" ? Margin + w / 2
+                  : EPcol == "droite" ? floorW - Margin - w / 2 : floorW / 2;
+        double cz = EProw == "perso" ? EPzCustom
+                  : EProw == "avant" ? floorH - Margin - h / 2
+                  : EProw == "arriere" ? Margin + h / 2 : floorH / 2;
         if (EPforme == "rond") FlatCircle(segs, fx + cx, fy + cz, w / 2, Cat.EP);
         else FlatRect(segs, fx + cx - w / 2, fy + cz - h / 2, w, h, Cat.EP);
         string t = EPforme == "rond" ? $"EP \u00D8{EPw:0}" : EPforme == "carre" ? $"EP {EPw:0}" : $"EP {EPw:0}\u00D7{EPh:0}";
