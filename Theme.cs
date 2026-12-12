@@ -19,4 +19,6 @@ public static class Theme
     public static readonly Color EP    = Color.FromArgb(0x66, 0xD1, 0x7A); // naissance
     public static readonly Color Arr   = Color.FromArgb(0xC5, 0x8C, 0xF0); // sortie toiture
     public static readonly Color Rec   = Color.FromArgb(0xE0, 0xB0, 0x50); // recouvrement
+    public static readonly Color Dim   = Color.FromArgb(0x9F, 0xB3, 0xC8); // cotes
+    public static readonly Color Warn  = Color.FromArgb(0xFF, 0xB0, 0x40); // avertissements
 }
